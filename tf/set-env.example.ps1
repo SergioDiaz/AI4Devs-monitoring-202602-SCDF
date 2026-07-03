@@ -1,0 +1,12 @@
+$env:AWS_ACCESS_KEY_ID = "REEMPLAZAR_AWS_ACCESS_KEY_ID"
+$env:AWS_SECRET_ACCESS_KEY = "REEMPLAZAR_AWS_SECRET_ACCESS_KEY"
+# $env:AWS_SESSION_TOKEN = "REEMPLAZAR_AWS_SESSION_TOKEN_SI_APLICA"
+$env:AWS_DEFAULT_REGION = "us-east-1"
+
+$env:TF_VAR_datadog_api_key = "REEMPLAZAR_DATADOG_API_KEY"
+$env:TF_VAR_datadog_app_key = "REEMPLAZAR_DATADOG_APP_KEY"
+$env:TF_VAR_datadog_site = "us5.datadoghq.com"
+$env:TF_VAR_datadog_api_url = "https://api.us5.datadoghq.com"
+$env:TF_VAR_datadog_env = "dev"
+$env:TF_VAR_datadog_service_prefix = "lti-project"
+$env:TF_VAR_datadog_monitor_notify = ""

@@ -162,6 +162,82 @@ POST http://localhost:3010/candidates
 }
 ```
 
+## Monitoreo AWS con Datadog
+
+Esta rama agrega un canal de monitorizacion Datadog para la infraestructura AWS definida en `tf/`.
+
+### Cambios realizados
+
+- Se separo la configuracion Terraform en `provider.tf`, `variables.tf`, `datadog.tf`, `dashboard.tf` y `outputs.tf`.
+- Se agrego el proveedor `DataDog/datadog` apuntando al sitio US5 mediante `https://api.us5.datadoghq.com`.
+- Se creo la integracion AWS-Datadog con `datadog_integration_aws_account`, usando el AWS Account ID actual desde `aws_caller_identity`.
+- Se agrego un rol IAM para Datadog con `sts:AssumeRole`, `ExternalId` y permisos dinamicos desde `datadog_integration_aws_iam_permissions`.
+- Se actualizo el `user_data` de backend y frontend para instalar Datadog Agent 7 sin hardcodear la API key.
+- Se etiquetaron instancias, agente y contenedores con `env`, `project`, `service` y `role`.
+- Se agrego una VPC publica propia para no depender de una default VPC en la cuenta AWS.
+- Se reemplazo el empaquetado con `sh` por el provider `archive`, compatible con ejecuciones desde PowerShell.
+- Se creo un dashboard de Datadog con metricas de CPU, red, EBS y agente.
+- Se creo un monitor de CPU alta para EC2 con warning en 70% y critico en 80%.
+
+### Configuracion de credenciales
+
+Para Datadog US5 se puede iniciar la configuracion guiada con:
+
+```powershell
+npx @datadog/ai-setup-cli --site us5.datadoghq.com
+```
+
+Terraform espera las credenciales desde variables de entorno. En PowerShell:
+
+```powershell
+$env:AWS_ACCESS_KEY_ID = "REEMPLAZAR_AWS_ACCESS_KEY_ID"
+$env:AWS_SECRET_ACCESS_KEY = "REEMPLAZAR_AWS_SECRET_ACCESS_KEY"
+$env:AWS_DEFAULT_REGION = "us-east-1"
+
+$env:TF_VAR_datadog_api_key = "REEMPLAZAR_DATADOG_API_KEY"
+$env:TF_VAR_datadog_app_key = "REEMPLAZAR_DATADOG_APP_KEY"
+$env:TF_VAR_datadog_site = "us5.datadoghq.com"
+$env:TF_VAR_datadog_api_url = "https://api.us5.datadoghq.com"
+```
+
+Tambien queda disponible el archivo de referencia `tf/set-env.example.ps1` con todas las variables usadas por Terraform.
+
+### Ejecucion
+
+```powershell
+cd tf
+terraform init
+terraform fmt -recursive
+terraform validate
+terraform plan
+terraform apply
+```
+
+Despues del `apply`, Datadog puede tardar hasta unos minutos en mostrar metricas de CloudWatch y del agente.
+
+### Capturas de pantalla
+
+Las capturas se deben tomar despues de aplicar Terraform con credenciales reales:
+
+- Dashboard: `docs/datadog-dashboard.png`
+- Alerta de CPU: `docs/datadog-cpu-alert.png`
+
+### Prompts utilizados
+
+Los prompts usados para guiar la generacion y revision del codigo Terraform estan documentados en `prompts/datadog-aws-prompts.md`.
+
+### Desafios encontrados
+
+- La API key de Datadog estaba hardcodeada en los scripts `user_data`; se reemplazo por variables sensibles de Terraform.
+- La integracion AWS-Datadog requiere un `ExternalId` generado por Datadog; se resolvio usando el flujo declarativo recomendado con `datadog_integration_aws_account`.
+- Los permisos IAM de Datadog pueden superar el limite de tamano de una sola policy; se dividieron en chunks antes de crear las policies.
+- El estado Terraform y los archivos `.env` pueden contener secretos; se agregaron reglas de `.gitignore` para nuevos archivos locales.
+
+Documentacion de referencia:
+
+- Datadog AWS con Terraform: https://docs.datadoghq.com/integrations/guide/aws-terraform-setup/
+- Datadog Agent: https://docs.datadoghq.com/getting_started/agent/
+
 # LTI - Sistema de Seguimiento de Talento  | ES
 
 Este proyecto es una aplicación full-stack con un frontend en React y un backend en Express usando Prisma como un ORM. El frontend se inicia con Create React App y el backend está escrito en TypeScript.

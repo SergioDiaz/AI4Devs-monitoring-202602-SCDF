@@ -1,12 +1,16 @@
 # Ignore in all directories
 **/.DS_Store
-#**/.env
-**/.env.example
+**/.env
 **/node_modules
 **/prompts_master.md
 
 **/.terraform/
-**/.terraform.lock.hcl  
+**/*.tfstate
+**/*.tfstate.*
+**/*.tfvars
+**/tfplan
+**/*.tfplan
+**/terraform-*.log
 
 # other dependencies
 **/.pnp
